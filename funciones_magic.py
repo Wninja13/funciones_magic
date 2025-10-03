@@ -1,11 +1,3 @@
-#🧩 Enunciado: Calculadora de mazo de Magic: The Gathering
-#Queremos programar una herramienta simple que nos ayude a analizar un mazo de Magic.
-#El mazo puede tener distintos tipos de cartas: tierras, criaturas y conjuros/hechizos.
-#El objetivo es crear 5 a 6 funciones que calculen y devuelvan información útil sobre la composición del mazo.
-
-#Constante que nos dirá cuantas cartas tiene el mazo. Los mazos de magic pueden tener 60 cartas o más pero no pueden tener menos cartas que 60.
-
-#El usario iingresa la cantidad de cartas que contiene su mazo. 
 
 def get_deck_size(): 
     """Prompt the user for the deck size and return it as an integer.
@@ -152,3 +144,63 @@ def deck_summary(your_deck,total_lands,total_creature,total_spell,total_instant)
     if not is_valid: 
         return msg_err
     
+    pct_lands=land_ratio(your_deck,total_lands)
+    pct_creatures=creature_ratio(your_deck,total_creature)
+    pct_spells=spell_ratio(your_deck,total_spell)
+    
+    if total_spell>0: 
+        pct_instant_of_spells=instant_ratio(total_spell,total_instant)
+    else: 
+        pct_instant_of_spells="N/A"
+        
+    mana_state=mana_ratio(total_lands,your_deck)
+    if mana_state == "LOW":
+        mana_msg="Low lands: Consider upgrading your mana base."
+    elif mana_state == "OK":
+        mana_msg="Balanced: Reasonable mana base."
+    else: 
+        mana_msg="Too many lands: you could go down a bit to draw more spells."
+
+    lands_txt=f"{pct_lands:.1f}%"
+    creatures_txt=f"{pct_creatures:.1f}%"
+    spells_txt=f"{pct_spells:.1f}%"
+    if pct_instant_of_spells=="N/A":
+        instants_txt="N/A"
+    else:
+        instants_txt=f"{pct_instant_of_spells:.1f}%"
+    
+    summary = (
+    f"=== Deck Summary ===\n"
+    f"Total de cartas: {your_deck}\n"
+    f"Lands     : {lands_txt}  ({total_lands})\n"
+    f"Creatures : {creatures_txt}  ({total_creature})\n"
+    f"Spells    : {spells_txt}  ({total_spell})\n"
+    f"Instants (of spells): {instants_txt}  ({total_instant})\n\n"
+    f"Recomendación de base de maná: {mana_msg}"
+    )
+    return summary
+
+def prompt_int(msg: str) -> int:
+
+    while True:
+        s = input(msg).strip()
+        try:
+            return int(s)
+        except ValueError:
+            print("Por favor ingresá un número entero (sin comas ni puntos).")
+
+if __name__ == "__main__":
+
+    your_deck     = prompt_int("Total de cartas del mazo: ")
+    total_lands   = prompt_int("Cantidad de TIERRAS: ")
+    total_creature= prompt_int("Cantidad de CRIATURAS: ")
+    total_spell   = prompt_int("Cantidad de HECHIZOS (spells): ")
+    total_instant = prompt_int("Cantidad de INSTANTÁNEOS: ")
+
+
+    ok, err = validate_deck(your_deck, total_lands, total_creature, total_spell, total_instant)
+    if not ok:
+        print(err)
+    else:
+        # 3) Mostrar el resumen final
+        print(deck_summary(your_deck, total_lands, total_creature, total_spell, total_instant))
